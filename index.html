@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创作者游戏世界</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f1220;color:#e8e8f0;font-family:system-ui,sans-serif}
+  .box{text-align:center;padding:40px}
+  h1{font-size:28px;margin:0 0 12px}
+  p{color:#9a9ab0;margin:0 0 28px}
+  #list a{display:block;margin:10px auto;padding:14px 28px;max-width:320px;border:1px solid #2c3152;border-radius:12px;color:#e8e8f0;text-decoration:none;font-size:16px}
+  #list a:hover{background:#1a1f38}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>创作者游戏世界</h1>
+  <p>这里创作的游戏都会挂载在本域名下呈现</p>
+  <div id="list"></div>
+</div>
+<script>
+fetch('worlds.json').then(r=>r.json()).then(d=>{
+  const el=document.getElementById('list');
+  (d.worlds||[]).forEach(w=>{
+    const a=document.createElement('a');
+    a.href='games/'+w.dir+(w.entry||'index.html');
+    a.textContent=w.name||w.dir;
+    el.appendChild(a);
+  });
+  if(!el.children.length) el.innerHTML='<p style="color:#666">第一个游戏即将上线</p>';
+}).catch(()=>{});
+</script>
+</body>
+</html>
