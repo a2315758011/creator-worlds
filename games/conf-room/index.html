@@ -472,7 +472,7 @@ function loadLayout(){
 loadLayout();
 
 /* ================= 模式与相机 ================= */
-let mode='play';
+let mode='edit';
 const cam=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.08,120);
 function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',resize);
@@ -987,8 +987,7 @@ function tick(){
 }
 tick();
 buildResPanel();
-setMode('play');
-toast('Tab 键随时切换 编辑 / 游玩');
+setMode('edit');
 // 调试/自动化出口
 window.__conf={furniture,cam,renderer,setMode,select,saveLayout,loadLayout,toggleMulti,createGroup,breakGroup,members,toggleFreeCam,focusSelected,startRepeat,stopRepeat,tickRepeat,get multiSel(){return multiSel;},get editFree(){return editFree;}};
 </script>
