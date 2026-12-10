@@ -120,6 +120,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { createDirectorRecorder } from './director-recorder.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -932,11 +933,35 @@ function moveJoy(e){
 
 /* ================= 主循环 ================= */
 const clock=new THREE.Clock();
+const director=createDirectorRecorder({
+  scene,camera:cam,renderer,
+  onCameraMode(){
+    if(mode!=='play'){
+      player.x=cam.position.x;player.y=cam.position.y;player.z=cam.position.z;
+      const direction=new THREE.Vector3();cam.getWorldDirection(direction);
+      player.yaw=Math.atan2(-direction.x,-direction.z);
+      player.pitch=Math.asin(THREE.MathUtils.clamp(direction.y,-1,1));
+      setMode('play');
+    }
+  },
+  onPlayStart(){
+    if(mode!=='play')setMode('play');
+    player.x=cam.position.x;player.y=cam.position.y;player.z=cam.position.z;
+  },
+  onPlayEnd(){
+    player.x=cam.position.x;player.y=cam.position.y;player.z=cam.position.z;
+    const direction=new THREE.Vector3();cam.getWorldDirection(direction);
+    player.yaw=Math.atan2(-direction.x,-direction.z);
+    player.pitch=Math.asin(THREE.MathUtils.clamp(direction.y,-1,1));
+    freeCam.x=player.x;freeCam.y=player.y;freeCam.z=player.z;
+    freeCam.yaw=player.yaw;freeCam.pitch=player.pitch;
+  }
+});
 function tick(){
   requestAnimationFrame(tick);
   const dt=Math.min(clock.getDelta(),0.05);
   tickRepeat();
-  if(mode==='play'){
+  if(mode==='play'&&!director.isPlaying&&!director.actorMode){
     let mx=0,mz=0;
     if(keys.has('KeyW'))mz-=1; if(keys.has('KeyS'))mz+=1;
     if(keys.has('KeyA'))mx-=1; if(keys.has('KeyD'))mx+=1;
@@ -955,7 +980,7 @@ function tick(){
     cam.position.set(player.x,player.y,player.z);
     cam.rotation.set(0,0,0,'YXZ');
     cam.rotation.y=player.yaw;cam.rotation.x=player.pitch;
-  }else if(editFree){
+  }else if(editFree&&!director.isPlaying&&!director.actorMode){
     // 编辑自由视角：与游玩模式相同的走动方式
     let mx=0,mz=0;
     if(keys.has('KeyW'))mz-=1; if(keys.has('KeyS'))mz+=1;
@@ -974,7 +999,7 @@ function tick(){
     cam.position.set(freeCam.x,freeCam.y,freeCam.z);
     cam.rotation.set(0,0,0,'YXZ');
     cam.rotation.y=freeCam.yaw;cam.rotation.x=freeCam.pitch;
-  }else{
+  }else if(!director.isPlaying&&!director.actorMode){
     const t=orbit.target;
     cam.position.set(
       t.x+orbit.r*Math.sin(orbit.phi)*Math.sin(orbit.theta),
@@ -983,6 +1008,7 @@ function tick(){
     );
     cam.lookAt(t);
   }
+  director.update(dt);
   renderer.render(scene,cam);
 }
 tick();
@@ -990,7 +1016,7 @@ buildResPanel();
 setMode('play');
 toast('Tab 键随时切换 编辑 / 游玩');
 // 调试/自动化出口
-window.__conf={furniture,cam,renderer,setMode,select,saveLayout,loadLayout,toggleMulti,createGroup,breakGroup,members,toggleFreeCam,focusSelected,startRepeat,stopRepeat,tickRepeat,get multiSel(){return multiSel;},get editFree(){return editFree;}};
+window.__conf={furniture,cam,renderer,scene,director,setMode,select,saveLayout,loadLayout,toggleMulti,createGroup,breakGroup,members,toggleFreeCam,focusSelected,startRepeat,stopRepeat,tickRepeat,get multiSel(){return multiSel;},get editFree(){return editFree;}};
 </script>
 </body>
 </html>
