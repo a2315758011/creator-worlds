@@ -3,6 +3,10 @@
     {
       "name": "会议室（创作车间）",
       "dir": "conf-room"
+    },
+    {
+      "name": "落日神殿",
+      "dir": "sunset-shrine"
     }
   ]
 }
