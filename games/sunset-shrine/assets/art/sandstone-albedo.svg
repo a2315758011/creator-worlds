@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="stone" x2="0.2" y2="1"><stop stop-color="#e5c99a"/><stop offset=".48" stop-color="#c99e70"/><stop offset="1" stop-color="#a97750"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="18"/><feColorMatrix values=".32 0 0 0 .42 .32 0 0 0 .29 .32 0 0 0 .18 0 0 0 .18 0"/></filter>
+ <pattern id="blocks" width="512" height="256" patternUnits="userSpaceOnUse">
+  <path d="M0 0H512 M0 128H512 M0 256H512 M256 0V128 M96 128V256" fill="none" stroke="#8d5d3e" stroke-opacity=".42" stroke-width="5"/>
+  <path d="M8 8H248V120H8Z M264 8H504V120H264Z M8 136H88V248H8Z M104 136H504V248H104Z" fill="none" stroke="#f4dfb8" stroke-opacity=".34" stroke-width="2"/>
+  <path d="M20 28l38 -8m-5 70l26 -9m-40 90l45 -8m180 -95l34 -7m70 93l34 -9m-120 96l50 -11" stroke="#80583f" stroke-opacity=".22" stroke-width="3"/>
+ </pattern>
+</defs>
+<rect width="1024" height="1024" fill="url(#stone)"/>
+<rect width="1024" height="1024" fill="url(#blocks)"/>
+<rect width="1024" height="1024" filter="url(#grain)" opacity=".42"/>
+<g fill="none" stroke="#f5dfb6" stroke-opacity=".2">
+ <path d="M0 384H1024M0 640H1024" stroke-width="2"/>
+ <path d="M512 0V1024" stroke-width="1"/>
+</g>
+</svg>
