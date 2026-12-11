@@ -126,6 +126,7 @@ if (isTouch) {
   stick.style.display = 'block';
   addEventListener('touchstart', (e) => {
     for (const t of e.changedTouches) {
+      if (e.target.closest && e.target.closest('#rogue')) continue; // UI action touches must not steal the look pointer
       if (t.clientX < innerWidth / 2 && !touchState.move) { touchState.move = t.identifier; stick.dataset.ox = t.clientX; stick.dataset.oy = t.clientY; }
       else if (!touchState.look) touchState.look = t.identifier;
     }
