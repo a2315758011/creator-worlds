@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="4" seed="27"/><feColorMatrix values=".55 0 0 0 .22 .55 0 0 0 .22 .55 0 0 0 .22 0 0 0 .5 0"/></filter><pattern id="p" width="512" height="256" patternUnits="userSpaceOnUse"><path d="M0 0H512M0 128H512M0 256H512M256 0V128M96 128V256" fill="none" stroke="#777" stroke-width="9"/><path d="M8 8H248V120H8ZM264 8H504V120H264ZM8 136H88V248H8ZM104 136H504V248H104Z" fill="none" stroke="#ddd" stroke-width="5"/></pattern></defs>
+<rect width="1024" height="1024" fill="#888"/><rect width="1024" height="1024" fill="url(#p)"/><rect width="1024" height="1024" filter="url(#n)" opacity=".34"/>
+</svg>
