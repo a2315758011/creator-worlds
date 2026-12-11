@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "pack": "sunset-shrine-art-001",
+  "direction": "Sunset Reliquary",
+  "assets": [
+    {
+      "file": "sandstone-albedo.svg",
+      "type": "tileable-albedo",
+      "resolution": "1024x1024",
+      "colorSpace": "sRGB",
+      "tileable": true,
+      "license": "original"
+    },
+    {
+      "file": "sandstone-bump.svg",
+      "type": "height-relief",
+      "resolution": "1024x1024",
+      "colorSpace": "linear",
+      "tileable": true,
+      "license": "original"
+    },
+    {
+      "file": "bronze-albedo.svg",
+      "type": "tileable-metal-albedo",
+      "resolution": "1024x1024",
+      "colorSpace": "sRGB",
+      "tileable": true,
+      "license": "original"
+    },
+    {
+      "file": "orrery-sigil.svg",
+      "type": "transparent-decal",
+      "resolution": "1024x1024",
+      "colorSpace": "sRGB",
+      "tileable": false,
+      "license": "original"
+    }
+  ],
+  "runtimeIntegration": "games/sunset-shrine/src/core/scene.js",
+  "status": "integrated-pending-browser-visual-qa"
+}
