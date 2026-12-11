@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><radialGradient id="glow"><stop stop-color="#83f5ff" stop-opacity=".5"/><stop offset=".42" stop-color="#4bd7ff" stop-opacity=".18"/><stop offset="1" stop-color="#4bd7ff" stop-opacity="0"/></radialGradient><filter id="blur"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<circle cx="512" cy="512" r="490" fill="url(#glow)"/>
+<g fill="none" stroke="#74eaff" stroke-linecap="round">
+ <circle cx="512" cy="512" r="430" stroke-width="9" opacity=".9"/><circle cx="512" cy="512" r="395" stroke-width="3" stroke-dasharray="8 18" opacity=".75"/>
+ <circle cx="512" cy="512" r="300" stroke-width="5" opacity=".8"/><circle cx="512" cy="512" r="270" stroke-width="2" stroke-dasharray="3 12" opacity=".7"/>
+ <path d="M512 54V970M54 512H970M188 188L836 836M836 188L188 836" stroke-width="3" opacity=".42"/>
+ <path d="M512 112L548 440 872 512 548 584 512 912 476 584 152 512 476 440Z" stroke-width="8" opacity=".9"/>
+ <path d="M512 212L610 414 812 512 610 610 512 812 414 610 212 512 414 414Z" stroke-width="4" opacity=".75"/>
+ <path d="M512 328L696 512 512 696 328 512Z" stroke-width="8"/>
+</g>
+<g fill="#b9fbff"><circle cx="512" cy="82" r="13"/><circle cx="942" cy="512" r="13"/><circle cx="512" cy="942" r="13"/><circle cx="82" cy="512" r="13"/></g>
+<circle cx="512" cy="512" r="126" fill="#43d8ff" opacity=".13" filter="url(#blur)"/>
+<circle cx="512" cy="512" r="74" fill="none" stroke="#d5fcff" stroke-width="8"/><circle cx="512" cy="512" r="20" fill="#e9ffff"/>
+</svg>
