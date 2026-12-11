@@ -34,6 +34,32 @@
       "colorSpace": "sRGB",
       "tileable": false,
       "license": "original"
+    },
+    {
+      "file": "src/entities/tower.js",
+      "type": "procedural-3d-model-family",
+      "variants": [
+        "sun-prism-defense-tower",
+        "moonfrost-crystal-tower"
+      ],
+      "format": "Three.js geometry/materials",
+      "license": "original"
+    },
+    {
+      "file": "src/entities/enemy.js",
+      "type": "procedural-3d-character-family",
+      "variants": [
+        "sand-armor-raider",
+        "ancient-stone-guardian"
+      ],
+      "format": "Three.js geometry/materials",
+      "license": "original"
+    },
+    {
+      "file": "src/core/scene.js",
+      "type": "runtime-material-lighting-and-decal-integration",
+      "format": "Three.js",
+      "license": "original"
     }
   ],
   "runtimeIntegration": "games/sunset-shrine/src/core/scene.js",
