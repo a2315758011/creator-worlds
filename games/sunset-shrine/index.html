@@ -29,6 +29,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { createRoguelike } from './roguelike.js';
 
 const app = document.getElementById('app');
 const loadEl = document.getElementById('load');
@@ -153,6 +154,8 @@ if (isTouch) {
 const clock = new THREE.Clock();
 const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 500);
 const fwd = new THREE.Vector3(), right = new THREE.Vector3();
+const rogue = createRoguelike({ THREE, scene, camera: cam, player, isTouch, hudEl });
+window.__ROGUE__ = rogue;
 
 function tick() {
   requestAnimationFrame(tick);
@@ -172,8 +175,8 @@ function tick() {
   player.pos.addScaledVector(fwd, -iz * speed * dt);
   player.pos.addScaledVector(right, ix * speed * dt);
   // 边界与障碍（浑天仪基座）
-  player.pos.x = Math.max(-40, Math.min(40, player.pos.x));
-  player.pos.z = Math.max(-38, Math.min(38, player.pos.z));
+  player.pos.x = Math.max(-95, Math.min(95, player.pos.x));
+  player.pos.z = Math.max(-95, Math.min(95, player.pos.z));
   const dOrr = Math.hypot(player.pos.x, player.pos.z);
   if (dOrr < 2.2) { const s = 2.2 / (dOrr || 0.01); player.pos.x *= s; player.pos.z *= s; }
   // 神殿大门挡墙（殿在 -Z 方向）
@@ -183,6 +186,7 @@ function tick() {
   cam.position.y = 1.65 + Math.sin(t * 7.5) * 0.02 * (Math.abs(ix) + Math.abs(iz) > 0.1 ? 1 : 0);
   cam.rotation.set(0, 0, 0);
   cam.rotateY(player.yaw); cam.rotateX(player.pitch);
+  rogue.update(dt, t);
 
   // 浑天仪缓转
   if (orrery) { orrery.rotation.y = t * 0.25; orrery.children.forEach((c, i) => { if (c.name.includes('Ring')) c.rotation.x = t * (0.4 + i * 0.17); }); }
