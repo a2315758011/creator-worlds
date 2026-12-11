@@ -154,7 +154,7 @@ if (isTouch) {
 const clock = new THREE.Clock();
 const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 500);
 const fwd = new THREE.Vector3(), right = new THREE.Vector3();
-const rogue = createRoguelike({ THREE, scene, camera: cam, player, isTouch, hudEl });
+const rogue = createRoguelike({ THREE, scene, camera: cam, renderer, player, isTouch, hudEl });
 window.__ROGUE__ = rogue;
 
 function tick() {
@@ -169,6 +169,7 @@ function tick() {
   if (keys.KeyA || keys.ArrowLeft) ix -= 1;
   if (keys.KeyD || keys.ArrowRight) ix += 1;
   ix += touchState.mx; iz += touchState.my;
+  if (rogue.isInputLocked()) { ix = 0; iz = 0; }
   const speed = 4.2;
   fwd.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
   right.set(fwd.z, 0, -fwd.x);
