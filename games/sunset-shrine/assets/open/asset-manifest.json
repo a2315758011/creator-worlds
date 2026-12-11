@@ -18,7 +18,8 @@
       "bytes": 189788,
       "sha256": "d67209fc1dd681347796386114a1c2215ae2e83a5da9c0ccd7598541ea8398d1",
       "license": "CC0-1.0",
-      "runtimeScale": 3.5
+      "runtimeScale": 3.5,
+      "assetId": "TW-001"
     },
     {
       "file": "tower-temple.glb",
@@ -32,7 +33,8 @@
       "bytes": 292004,
       "sha256": "bb5b65e2bcdf88dc7768ec8208d010982dda38c4cf29162b20e0fb4f0b2917cf",
       "license": "CC0-1.0",
-      "runtimeScale": 1.2
+      "runtimeScale": 1.2,
+      "assetId": "TW-002"
     },
     {
       "file": "enemy-spider.glb",
@@ -53,7 +55,8 @@
         "Spider_Death"
       ],
       "runtimeScale": 0.82,
-      "collisionRadius": 0.95
+      "collisionRadius": 0.95,
+      "assetId": "EN-001"
     },
     {
       "file": "enemy-slime.glb",
@@ -74,7 +77,8 @@
         "Death_A"
       ],
       "runtimeScale": 0.85,
-      "collisionRadius": 0.7
+      "collisionRadius": 0.7,
+      "assetId": "EN-002"
     },
     {
       "file": "enemy-orc.glb",
@@ -98,7 +102,8 @@
         "Death"
       ],
       "runtimeScale": 1,
-      "collisionRadius": 0.9
+      "collisionRadius": 0.9,
+      "assetId": "EN-003"
     }
   ],
   "status": "integrated-and-browser-verified",
@@ -135,5 +140,11 @@
       "Existing Three.js Clock deprecation warning",
       "Existing PCFSoftShadowMap deprecation warning"
     ]
+  },
+  "assetIdScheme": {
+    "enemy": "EN-###",
+    "tower": "TW-###",
+    "catalog": "ASSET_CATALOG.md",
+    "scope": "games/sunset-shrine only"
   }
 }
