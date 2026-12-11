@@ -1,26 +1,87 @@
-// 防御塔实体：速射塔（单体追踪弹）与冰霜塔（范围脉冲减速）
+// 防御塔实体：太阳棱镜速射塔 / 月霜晶簇塔（原创程序化 3D 美术）
 import * as THREE from 'three';
 import { CONFIG } from '../data/config.js';
 
-function buildMesh(color) {
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9b7857, roughness: 0.82 });
+const shadowStoneMat = new THREE.MeshStandardMaterial({ color: 0x5d4030, roughness: 0.88 });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: 0.9, roughness: 0.25 });
+const makeCrystalMat = (color) => new THREE.MeshPhysicalMaterial({
+  color, metalness: 0.22, roughness: 0.18, transmission: 0.08,
+  emissive: color, emissiveIntensity: 0.72, clearcoat: 1, clearcoatRoughness: 0.12
+});
+
+function addBand(group, radius, y, tube = 0.035) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 40), goldMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = y;
+  ring.castShadow = true;
+  group.add(ring);
+}
+
+function buildMesh(kind, color) {
   const g = new THREE.Group();
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.0, 1.25, 0.5, 8),
-    new THREE.MeshStandardMaterial({ color: 0x6b5a4a, roughness: 0.9 })
-  );
-  base.position.y = 0.25; base.castShadow = true; base.receiveShadow = true;
-  const pillar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.4, 1.6, 8),
-    new THREE.MeshStandardMaterial({ color: 0x8a7460, roughness: 0.85 })
-  );
-  pillar.position.y = 1.2; pillar.castShadow = true;
-  const head = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.55),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.4, emissive: color, emissiveIntensity: 0.55 })
-  );
-  head.position.y = 2.2; head.castShadow = true;
-  g.add(base); g.add(pillar); g.add(head);
+  g.name = kind === 'rapid' ? 'Sun_Prism_Tower' : 'Moonfrost_Tower';
+
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.16, 0.34, 12), stoneMat);
+  plinth.position.y = 0.17; plinth.castShadow = true; plinth.receiveShadow = true;
+  g.add(plinth);
+  addBand(g, 1.02, 0.31, 0.045);
+  const inset = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.84, 0.16, 12), shadowStoneMat);
+  inset.position.y = 0.39; inset.castShadow = true; g.add(inset);
+  addBand(g, 0.76, 0.48, 0.028);
+
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.39, 1.08, 10), stoneMat);
+  pillar.position.y = 1.02; pillar.castShadow = true; g.add(pillar);
+  addBand(g, 0.38, 0.55, 0.035);
+  addBand(g, 0.29, 1.48, 0.035);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    const flute = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.84, 6), goldMat);
+    flute.position.set(Math.cos(a) * 0.31, 1.02, Math.sin(a) * 0.31);
+    flute.castShadow = true; g.add(flute);
+  }
+
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.42, 0.28, 10), shadowStoneMat);
+  crown.position.y = 1.68; crown.castShadow = true; g.add(crown);
+  addBand(g, 0.48, 1.82, 0.04);
+
+  const head = new THREE.Group();
+  head.name = 'Rotating_Artifact_Head';
+  const crystalMat = makeCrystalMat(color);
+  if (kind === 'rapid') {
+    const housing = new THREE.Mesh(new THREE.DodecahedronGeometry(0.43, 0), goldMat);
+    housing.scale.set(1.15, 0.68, 1.15); housing.position.y = 0.16; housing.castShadow = true; head.add(housing);
+    const prism = new THREE.Mesh(new THREE.OctahedronGeometry(0.48, 0), crystalMat);
+    prism.position.y = 0.34; prism.rotation.y = Math.PI / 4; prism.castShadow = true; head.add(prism);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.14, 0.66, 10), goldMat);
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.1, -0.48); barrel.castShadow = true; head.add(barrel);
+    const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 20), crystalMat);
+    muzzle.position.set(0, 0.1, -0.82); muzzle.castShadow = true; head.add(muzzle);
+  } else {
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 8, 48), crystalMat);
+    halo.rotation.x = Math.PI / 2; halo.position.y = 0.2; head.add(halo);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 1), crystalMat);
+    core.position.y = 0.24; core.rotation.y = Math.PI / 4; core.castShadow = true; head.add(core);
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2;
+      const shard = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.58, 5), crystalMat);
+      shard.position.set(Math.cos(a) * 0.48, 0.2, Math.sin(a) * 0.48);
+      shard.rotation.z = (i - 1) * 0.22; shard.rotation.x = Math.PI / 10;
+      shard.castShadow = true; head.add(shard);
+    }
+  }
+  head.position.y = 1.88;
+  head.castShadow = true;
+  g.add(head);
   g.userData.head = head;
+
+  // 底座边缘的四枚定位宝石，让塔在远景中仍有清晰轮廓
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + Math.PI / 4;
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0), crystalMat);
+    gem.position.set(Math.cos(a) * 0.9, 0.38, Math.sin(a) * 0.9);
+    g.add(gem);
+  }
   return g;
 }
 
@@ -30,7 +91,7 @@ export class Tower {
     this.kind = kind; this.def = def;
     this.x = x; this.z = z; this.r = CONFIG.build.towerRadius;
     this.cooldown = 0;
-    this.mesh = buildMesh(def.color);
+    this.mesh = buildMesh(kind, def.color);
     this.mesh.position.set(x, 0, z);
     scene.add(this.mesh);
   }
@@ -39,7 +100,6 @@ export class Tower {
     this.cooldown -= dt;
     const head = this.mesh.userData.head;
     head.rotation.y += dt * 1.5;
-
     if (this.kind === 'rapid') {
       if (this.cooldown <= 0) {
         const target = this._acquire(battle);
@@ -77,5 +137,11 @@ export class Tower {
     return best;
   }
 
-  dispose(scene) { scene.remove(this.mesh); }
+  dispose(scene) {
+    this.mesh.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material && ![stoneMat, shadowStoneMat, goldMat].includes(o.material)) o.material.dispose();
+    });
+    scene.remove(this.mesh);
+  }
 }
