@@ -1,6 +1,7 @@
 // 场景底座：渲染器、天穹、光照、资产加载（自 index.html 原样迁移）
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { preloadGameAssets, getLoadedAssetKeys } from './asset-library.js';
 
 export function createWorld(appEl) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -53,19 +54,22 @@ export function createWorld(appEl) {
   scene.add(sun);
   scene.add(new THREE.HemisphereLight(0x8a5a9c, 0xc07848, 1.05));
 
-  const world = { renderer, scene, sun, orrery: null, loaded: false };
+  const world = { renderer, scene, sun, orrery: null, loaded: false, assetKeys: [] };
 
-  // ---- 资产加载 ----
-  world.load = () => new Promise((resolve, reject) => {
-    new GLTFLoader().load('./assets/sunset-shrine.glb', (g) => {
-      const root = g.scene;
-      root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      scene.add(root);
-      world.orrery = root.getObjectByName('Orrery_Assembly');
-      world.loaded = true;
-      resolve(world);
-    }, undefined, reject);
-  });
+  // ---- 资产加载：场景与本地开源塔/怪物模型同时预加载 ----
+  world.load = async () => {
+    const [g, assetKeys] = await Promise.all([
+      new GLTFLoader().loadAsync('./assets/sunset-shrine.glb'),
+      preloadGameAssets()
+    ]);
+    const root = g.scene;
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    scene.add(root);
+    world.orrery = root.getObjectByName('Orrery_Assembly');
+    world.assetKeys = assetKeys || getLoadedAssetKeys();
+    world.loaded = true;
+    return world;
+  };
 
   return world;
 }

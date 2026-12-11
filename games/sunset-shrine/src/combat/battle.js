@@ -192,7 +192,7 @@ export class Battle {
     for (const p of this.projectiles) p.update(dt, this);
     // 清理
     for (let i = this.enemies.length - 1; i >= 0; i--) {
-      if (this.enemies[i].dead) { this.enemies[i].dispose(this.scene); this.enemies.splice(i, 1); }
+      if (this.enemies[i].dead && this.enemies[i].deathTimer <= 0) { this.enemies[i].dispose(this.scene); this.enemies.splice(i, 1); }
     }
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       if (this.projectiles[i].dead) this.projectiles.splice(i, 1);
