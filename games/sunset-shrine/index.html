@@ -17,192 +17,65 @@
   #title{position:fixed;top:14px;left:0;right:0;text-align:center;color:rgba(255,232,200,.9);font-size:15px;letter-spacing:.35em;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.5);z-index:5}
   #stick{position:fixed;left:26px;bottom:36px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:none;z-index:6}
   #stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,232,200,.35)}
+  /* ---- 战斗 HUD ---- */
+  #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,232,200,.85);box-shadow:0 0 6px rgba(255,206,122,.8);z-index:5;pointer-events:none}
+  #topbar{position:fixed;top:38px;left:14px;right:14px;display:flex;align-items:flex-start;gap:14px;z-index:5;pointer-events:none;color:#ffe8d0;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  #coreBox{width:200px}
+  #coreBox .lbl{font-size:11px;opacity:.8;letter-spacing:.1em}
+  #coreTrack{height:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,232,200,.35);border-radius:5px;overflow:hidden}
+  #coreBar{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a4a,#ffce7a);transition:width .25s}
+  #waveBox{flex:1;text-align:center;font-size:14px;letter-spacing:.12em}
+  #resBox{text-align:right;font-size:14px}
+  #resBox .lbl{font-size:11px;opacity:.8;letter-spacing:.1em}
+  #skillBtn{position:fixed;right:26px;bottom:36px;width:72px;height:72px;border-radius:50%;border:1px solid rgba(255,206,122,.6);background:rgba(43,18,64,.55);color:#ffe8d0;font-size:12px;letter-spacing:.06em;z-index:6;overflow:hidden}
+  #skillFill{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);height:0}
+  #skillBtn span{position:relative;z-index:1}
+  #skillBtn.ready{border-color:#ffce7a;box-shadow:0 0 12px rgba(255,206,122,.55)}
+  #buildBtn{position:fixed;right:112px;bottom:36px;width:72px;height:72px;border-radius:50%;border:1px solid rgba(122,216,255,.6);background:rgba(43,18,64,.55);color:#cfeaff;font-size:12px;z-index:6}
+  #buildBtn.active{border-color:#7ad8ff;box-shadow:0 0 12px rgba(122,216,255,.55)}
+  #battleBtn{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);padding:12px 34px;border-radius:24px;border:1px solid rgba(255,206,122,.7);background:rgba(43,18,64,.7);color:#ffe8d0;font-size:15px;letter-spacing:.25em;z-index:6}
+  #buildBar{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;z-index:6;background:rgba(26,14,46,.72);border:1px solid rgba(255,232,200,.25);border-radius:12px;padding:10px 14px}
+  #buildBar .row{display:flex;gap:8px}
+  #buildBar button{padding:8px 14px;border-radius:8px;border:1px solid rgba(255,232,200,.35);background:rgba(255,255,255,.06);color:#ffe8d0;font-size:12px}
+  #buildBar button.sel{border-color:#ffce7a;background:rgba(255,206,122,.18)}
+  #buildBar button.poor{opacity:.45}
+  #buildValid{font-size:12px;color:#9fe8a0}
+  #result{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,8,32,.72);z-index:8;color:#ffe8d0}
+  #result h2{font-size:34px;letter-spacing:.3em;margin:0 0 10px;font-weight:600}
+  #result p{margin:0 0 24px;opacity:.85;font-size:14px}
+  #restartBtn{padding:12px 40px;border-radius:24px;border:1px solid rgba(255,206,122,.7);background:rgba(255,206,122,.15);color:#ffe8d0;font-size:15px;letter-spacing:.2em}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="title">落 日 神 殿</div>
+<div id="cross"></div>
+<div id="topbar">
+  <div id="coreBox"><div class="lbl">神殿核心 <span id="coreNum">100</span></div><div id="coreTrack"><i id="coreBar"></i></div></div>
+  <div id="waveBox"><span id="waveLabel">守卫战未开始</span></div>
+  <div id="resBox"><div class="lbl">凝晶</div><span id="resNum">120</span></div>
+</div>
 <div id="hud">点击画面开始探索 · WASD / 左侧摇杆移动 · 拖动视角</div>
 <div id="stick"><i></i></div>
+<button id="battleBtn">⚔ 开 始 守 卫 战</button>
+<button id="skillBtn"><span>日耀<br>爆发 Q</span><i id="skillFill"></i></button>
+<button id="buildBtn">建造<br>B</button>
+<div id="buildBar">
+  <div class="row">
+    <button data-kind="rapid">速射塔 40</button>
+    <button data-kind="frost">冰霜塔 60</button>
+  </div>
+  <div id="buildValid">✔ 可放置</div>
+  <div class="row">
+    <button id="placeBtn">放置</button>
+    <button id="cancelBuildBtn">收起</button>
+  </div>
+</div>
+<div id="result"><h2 id="resultTitle"></h2><p id="resultDesc"></p><button id="restartBtn">再 守 一 次</button></div>
 <div id="load"><h1>落日神殿</h1><p>AI 概念图定调 · Blender 出资产 · Three.js 实时渲染</p><div id="bar"><i></i></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/GLTFLoader.js';
-
-const app = document.getElementById('app');
-const loadEl = document.getElementById('load');
-const barEl = document.querySelector('#bar i');
-const hudEl = document.getElementById('hud');
-const isTouch = 'ontouchstart' in window;
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-app.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xd4693a, 0.0075);
-
-// ---- 落日天穹 ----
-const sky = new THREE.Mesh(
-  new THREE.SphereGeometry(400, 32, 16),
-  new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunDir: { value: new THREE.Vector3(-0.55, 0.16, -0.82).normalize() } },
-    vertexShader: `varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `
-      varying vec3 vDir; uniform vec3 sunDir;
-      void main(){
-        float h = vDir.y;
-        vec3 top = vec3(0.16,0.07,0.24);
-        vec3 mid = vec3(0.83,0.36,0.16);
-        vec3 hor = vec3(0.98,0.62,0.28);
-        vec3 c = mix(hor, mid, smoothstep(0.0,0.18,h));
-        c = mix(c, top, smoothstep(0.15,0.6,h));
-        float s = max(dot(normalize(vDir), sunDir), 0.0);
-        c += vec3(1.0,0.72,0.38) * pow(s, 220.0) * 1.6;   // 太阳
-        c += vec3(1.0,0.55,0.25) * pow(s, 7.0) * 0.32;    // 光晕
-        if (h < 0.0) c = mix(c, vec3(0.42,0.24,0.14), smoothstep(0.0,-0.12,h));
-        gl_FragColor = vec4(c, 1.0);
-      }`
-  })
-);
-scene.add(sky);
-
-// ---- 光照：低角度暖阳 + 天幕补光 ----
-const sun = new THREE.DirectionalLight(0xffb060, 3.2);
-sun.position.set(-28, 8, -42);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
-sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
-sun.shadow.camera.far = 140;
-sun.shadow.bias = -0.0006;
-scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x8a5a9c, 0xc07848, 1.05));
-
-// ---- 资产加载 ----
-let orrery = null, doorGlow = null;
-const loader = new GLTFLoader();
-
-new GLTFLoader().load('./assets/sunset-shrine.glb', (g) => {
-  const root = g.scene;
-  root.traverse((o) => {
-    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
-  });
-  scene.add(root);
-  orrery = root.getObjectByName('Orrery_Assembly');
-  barEl.style.width = '100%';
-  setTimeout(() => { loadEl.style.opacity = '0'; setTimeout(() => loadEl.remove(), 700); }, 250);
-}, (e) => { barEl.style.width = (e.loaded / e.total * 90) + '%'; },
-   (err) => { loadEl.querySelector('p').textContent = '加载失败：' + err; });
-
-// ---- 玩家与控制 ----
-const player = { pos: new THREE.Vector3(0, 1.65, 16), yaw: 0, pitch: 0, vel: new THREE.Vector3() };
-const keys = {};
-addEventListener('keydown', (e) => keys[e.code] = true);
-addEventListener('keyup', (e) => keys[e.code] = false);
-
-renderer.domElement.addEventListener('click', () => {
-  if (!isTouch) renderer.domElement.requestPointerLock?.();
-});
-document.addEventListener('mousemove', (e) => {
-  if (document.pointerLockElement !== renderer.domElement) return;
-  player.yaw -= e.movementX * 0.0022;
-  player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * 0.0022));
-});
-
-// 触屏：左半屏摇杆移动，右半屏拖动视角
-const stick = document.getElementById('stick');
-const stickDot = stick.querySelector('i');
-const touchState = { move: null, look: null, mx: 0, my: 0 };
-if (isTouch) {
-  stick.style.display = 'block';
-  addEventListener('touchstart', (e) => {
-    for (const t of e.changedTouches) {
-      if (t.clientX < innerWidth / 2 && !touchState.move) { touchState.move = t.identifier; stick.dataset.ox = t.clientX; stick.dataset.oy = t.clientY; }
-      else if (!touchState.look) touchState.look = t.identifier;
-    }
-  }, { passive: true });
-  addEventListener('touchmove', (e) => {
-    for (const t of e.changedTouches) {
-      if (t.identifier === touchState.move) {
-        const dx = (t.clientX - stick.dataset.ox) / 48, dy = (t.clientY - stick.dataset.oy) / 48;
-        touchState.mx = Math.max(-1, Math.min(1, dx)); touchState.my = Math.max(-1, Math.min(1, dy));
-        stickDot.style.transform = `translate(${touchState.mx * 26}px,${touchState.my * 26}px)`;
-      } else if (t.identifier === touchState.look) {
-        player.yaw -= (t.clientX - (touchState.lx ?? t.clientX)) * 0.005;
-        player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - (t.clientY - (touchState.ly ?? t.clientY)) * 0.005));
-        touchState.lx = t.clientX; touchState.ly = t.clientY;
-      }
-    }
-  }, { passive: true });
-  addEventListener('touchend', (e) => {
-    for (const t of e.changedTouches) {
-      if (t.identifier === touchState.move) { touchState.move = null; touchState.mx = touchState.my = 0; stickDot.style.transform = ''; }
-      if (t.identifier === touchState.look) { touchState.look = null; touchState.lx = touchState.ly = null; }
-    }
-  }, { passive: true });
-}
-
-const clock = new THREE.Clock();
-const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 500);
-const fwd = new THREE.Vector3(), right = new THREE.Vector3();
-
-function tick() {
-  requestAnimationFrame(tick);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
-
-  // 移动
-  let ix = 0, iz = 0;
-  if (keys.KeyW || keys.ArrowUp) iz -= 1;
-  if (keys.KeyS || keys.ArrowDown) iz += 1;
-  if (keys.KeyA || keys.ArrowLeft) ix -= 1;
-  if (keys.KeyD || keys.ArrowRight) ix += 1;
-  ix += touchState.mx; iz += touchState.my;
-  const speed = 4.2;
-  fwd.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-  right.set(fwd.z, 0, -fwd.x);
-  player.pos.addScaledVector(fwd, -iz * speed * dt);
-  player.pos.addScaledVector(right, ix * speed * dt);
-  // 边界与障碍（浑天仪基座）
-  player.pos.x = Math.max(-40, Math.min(40, player.pos.x));
-  player.pos.z = Math.max(-38, Math.min(38, player.pos.z));
-  const dOrr = Math.hypot(player.pos.x, player.pos.z);
-  if (dOrr < 2.2) { const s = 2.2 / (dOrr || 0.01); player.pos.x *= s; player.pos.z *= s; }
-  // 神殿大门挡墙（殿在 -Z 方向）
-  if (player.pos.z < -20 && player.pos.z > -25 && Math.abs(player.pos.x) < 8) player.pos.z = -20;
-
-  cam.position.copy(player.pos);
-  cam.position.y = 1.65 + Math.sin(t * 7.5) * 0.02 * (Math.abs(ix) + Math.abs(iz) > 0.1 ? 1 : 0);
-  cam.rotation.set(0, 0, 0);
-  cam.rotateY(player.yaw); cam.rotateX(player.pitch);
-
-  // 浑天仪缓转
-  if (orrery) { orrery.rotation.y = t * 0.25; orrery.children.forEach((c, i) => { if (c.name.includes('Ring')) c.rotation.x = t * (0.4 + i * 0.17); }); }
-
-  renderer.render(scene, cam);
-}
-tick();
-
-addEventListener('resize', () => {
-  cam.aspect = innerWidth / innerHeight;
-  cam.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-
-// QA / 舞台钩子：测试与录制直接驱动镜头
-window.__SHRINE__ = { player, cam, setView(yaw, pitch, x, z) {
-  player.yaw = yaw; player.pitch = pitch;
-  if (x !== undefined) player.pos.x = x;
-  if (z !== undefined) player.pos.z = z;
-} };
+  import './src/main.js';
 </script>
 </body>
 </html>
