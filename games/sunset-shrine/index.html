@@ -153,6 +153,7 @@ if (isTouch) {
 
 const clock = new THREE.Clock();
 const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 500);
+scene.add(cam); // camera-mounted first-person weapon viewmodel must be part of the scene graph
 const fwd = new THREE.Vector3(), right = new THREE.Vector3();
 const rogue = createRoguelike({ THREE, scene, camera: cam, renderer, player, isTouch, hudEl });
 window.__ROGUE__ = rogue;
