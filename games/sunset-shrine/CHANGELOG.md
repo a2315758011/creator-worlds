@@ -9,3 +9,5 @@
 | 2026-12-10 | 灵光 | 依赖 | three@0.161.0 及 GLTFLoader、draco 全部本地 vendor，CDN 只兜底（遵循 game-worlds 铁律） |
 | 2026-12-10 | 灵光 | 验收 | 无头浏览器冒烟测试 4 镜头通过，console 报错 0，GLB 2.25MB（预算 6MB），截图存 qa/ |
 | 2026-12-10 | 灵光 | 修复 | 用户真机经大厅挂载卡加载：相对路径在大厅域名 404。定案 vendor/utils/assets 同步副本入 game-worlds（raw MIME 挡 ES module、jsdelivr gh 不稳），源码仍以本目录为正本，改 vendor/资产后需同步副本并记两边账本 |
+
+| 2026-12-11 | GPT-6 | 肉鸽玩法 | 新增第一人称肉鸽玩法层、分支路线、程序化秘境、近战/闪避/格挡、自动灵火、祝福、Boss、永久成长与版本化局外存档；原始 GLB 与 Three.js 版本保留 |
