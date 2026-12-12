@@ -1,6 +1,15 @@
 // CC0 third-party model library. Assets are bundled locally; no runtime CDN dependency.
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/DRACOLoader.js';
 import { clone as cloneSkinned } from '../../utils/SkeletonUtils.js';
+
+function makeGLTFLoader() {
+  const loader = new GLTFLoader();
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('./vendor/draco/');
+  loader.setDRACOLoader(draco);
+  return loader;
+}
 
 const SOURCES = {
   towerRapid: './assets/open/tower-watchtower.glb',
@@ -15,7 +24,7 @@ let loading = null;
 
 export function preloadGameAssets() {
   if (loading) return loading;
-  const loader = new GLTFLoader();
+  const loader = makeGLTFLoader();
   loading = Promise.all(Object.entries(SOURCES).map(async ([key, url]) => {
     const gltf = await loader.loadAsync(url);
     if (!gltf.scene || !gltf.scene.children.length) throw new Error('模型没有可渲染节点：' + key);
