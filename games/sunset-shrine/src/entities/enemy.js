@@ -1,7 +1,7 @@
 // 敌人实体：Quaternius CC0 骨骼怪物，独立骨骼克隆与动作混合
 import * as THREE from 'three';
 import { CONFIG } from '../data/config.js';
-import { cloneGameAsset } from '../core/asset-library.js';
+import { cloneGameAsset, umVariantsFor } from '../core/asset-library.js';
 
 const _v = new THREE.Vector3();
 const VARIANTS = {
@@ -45,7 +45,7 @@ export class Enemy {
     this.deathTimer = 0;
     this.tangentBias = Math.random() < 0.5 ? 1 : -1;
 
-    const choices = VARIANTS[type] || VARIANTS.scout;
+    const choices = [...(VARIANTS[type] || VARIANTS.scout), ...umVariantsFor(type)];
     const variant = choices[Math.floor(Math.random() * choices.length)];
     this.radius = variant.radius || def.radius;
     const asset = cloneGameAsset(variant.key);
