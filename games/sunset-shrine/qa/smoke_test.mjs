@@ -18,6 +18,15 @@ try {
 } catch { errors.push('LOAD_TIMEOUT: loading overlay still present'); }
 await page.waitForTimeout(1000);
 
+// 帧率读数：验证采样通路（无头软渲染不设阈值，真机 30 帧基线由用户实机读取）
+await page.waitForTimeout(2500);
+const fps1 = await page.evaluate(() => window.__SHRINE__.debug.fps());
+console.log('fps_report:', JSON.stringify(fps1));
+if (!fps1 || fps1.fps == null) errors.push('FPS_ASSERT: no fps sample, report=' + JSON.stringify(fps1));
+const chipText = await page.evaluate(() => document.getElementById('fpsChip').textContent);
+console.log('fps_chip:', chipText);
+if (!/FPS \d+/.test(chipText)) errors.push('FPS_ASSERT: chip text unexpected: ' + chipText);
+
 async function shot(name) { await page.screenshot({ path: `${OUT}/${name}.png` }); }
 const setView = (yaw, pitch, x, z) => page.evaluate(([y, p, x_, z_]) => window.__SHRINE__.setView(y, p, x_, z_), [yaw, pitch, x, z]);
 const state = () => page.evaluate(() => window.__SHRINE__.debug.state());
@@ -76,9 +85,14 @@ if (s3.towers < 1) errors.push('BUILD_ASSERT: tower not placed, state=' + JSON.s
 await page.evaluate(() => { window.__SHRINE__.debug.placeTower('rapid', 3, -15); window.__SHRINE__.debug.placeTower('frost', -3, -15); });
 await setView(0, 0.0, 0, -8);   // 面向 -Z（大门方向），敌人聚集处进入普攻射程
 await page.evaluate(() => { window.__SHRINE__.battle.timeScale = 8; });
-await page.waitForTimeout(25000);
-const s4 = await state();
-console.log('sim_after_200s:', JSON.stringify(s4));
+// 无头软渲染帧率低（dt 被 0.05 钳制），固定等待会波动；改为轮询等波次推进，最多 60s
+let s4 = null;
+for (let i = 0; i < 30; i++) {
+  await page.waitForTimeout(2000);
+  s4 = await state();
+  if (s4.wave >= 2 || s4.mode !== 'battle') break;
+}
+console.log('sim_after_fastforward:', JSON.stringify(s4));
 if (s4.kills <= 0) errors.push('SIM_ASSERT: no kills recorded, state=' + JSON.stringify(s4));
 if (s4.wave <= 1 && s4.mode === 'battle') errors.push('SIM_ASSERT: wave did not advance, state=' + JSON.stringify(s4));
 if (s4.coreHp >= 100 && s4.mode === 'battle') console.log('NOTE: core untouched in sim window (towers+kills may be too strong)');
