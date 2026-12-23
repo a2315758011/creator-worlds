@@ -214,18 +214,21 @@ function buildRoom(){
   const fw1=new THREE.Mesh(new THREE.BoxGeometry(-1.2-room.xL,RH,0.15),mWallL);fw1.position.set((room.xL-1.2)/2,RH/2,room.zF);addWallPick(fw1,'z','F');
   const fw2=new THREE.Mesh(new THREE.BoxGeometry(room.xR-1.2,RH,0.15),mWallL);fw2.position.set((room.xR+1.2)/2,RH/2,room.zF);addWallPick(fw2,'z','F');
   const fw3=new THREE.Mesh(new THREE.BoxGeometry(2.4,RH-2.2,0.15),mWallL);fw3.position.set(0,2.2+(RH-2.2)/2,room.zF);addWallPick(fw3,'z','F');
-  const winH=RH-0.1;
-  for(let i=0;i<5;i++){
-    const px=room.xL+(i+0.5)*W/5;
-    const pane=new THREE.Mesh(new THREE.PlaneGeometry(W/5-0.12,winH-0.2),mGlass);
-    pane.position.set(px,winH/2+0.1,room.zB);addWallPick(pane,'z','B');
+  const winH=1.45,winY=2.05,winW=1.55;
+  for(const px of [cx-W*.25,cx+W*.25]){
+    const pane=new THREE.Mesh(new THREE.PlaneGeometry(winW,winH),mGlass);
+    pane.position.set(px,winY,room.zB);addWallPick(pane,'z','B');
+    for(const dx of [-winW/2,winW/2]){
+      const jamb=new THREE.Mesh(new THREE.BoxGeometry(.07,winH+.12,.08),mFrame);
+      jamb.position.set(px+dx,winY,room.zB);addWallPick(jamb,'z','B');
+    }
+    for(const yy of [winY-winH/2,winY+winH/2]){
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(winW+.07,.07,.08),mFrame);
+      rail.position.set(px,yy,room.zB);addWallPick(rail,'z','B');
+    }
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,winH,.08),mFrame);
+    mullion.position.set(px,winY,room.zB);addWallPick(mullion,'z','B');
   }
-  for(let i=0;i<=5;i++){
-    const px=room.xL+i*W/5;
-    const mul=new THREE.Mesh(new THREE.BoxGeometry(0.09,winH,0.09),mFrame);mul.position.set(px,winH/2+0.1,room.zB);addWallPick(mul,'z','B');
-  }
-  const sill=new THREE.Mesh(new THREE.BoxGeometry(W,0.12,0.25),mFrame);sill.position.set(cx,0.06,room.zB+0.1);addWallPick(sill,'z','B');
-  const head=new THREE.Mesh(new THREE.BoxGeometry(W,0.15,0.12),mFrame);head.position.set(cx,RH-0.05,room.zB);addWallPick(head,'z','B');
   const city=new THREE.Mesh(new THREE.PlaneGeometry(16,6),new THREE.MeshBasicMaterial({map:cityTex}));
   city.position.set(cx,2.4,room.zB-2.5);roomGroup.add(city);
   for(const sx of [room.xL+0.9,room.xR-0.9]){
@@ -289,120 +292,90 @@ function breakGroup(f){
   toast('已解组');
 }
 
-// 长桌（含线缆与散纸）
-const tableGroup=new THREE.Group();
-const TT=0.78;
-const top=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.07,4.4),mMarble);top.position.y=TT;tableGroup.add(top);
-const base=new THREE.Mesh(new THREE.BoxGeometry(1.1,TT-0.035,3.4),mDark);base.position.y=(TT-0.035)/2;tableGroup.add(base);
-const cable=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.03,1.6),new THREE.MeshStandardMaterial({color:0x232527,roughness:0.3,metalness:0.5}));
-cable.position.y=TT+0.05;tableGroup.add(cable);
-for(let i=0;i<14;i++){
-  const p=new THREE.Mesh(new THREE.PlaneGeometry(0.28,0.4),new THREE.MeshStandardMaterial({map:paperTex,roughness:0.85}));
-  p.rotation.x=-Math.PI/2;p.rotation.z=Math.random()*Math.PI;
-  p.position.set((Math.random()-0.5)*1.35,TT+0.038+i*0.0006,(Math.random()-0.5)*3.9);
-  tableGroup.add(p);
+// 微缩教室：沿用本世界原有家具注册、编辑、撤销/重做和自动存档系统
+const classroomWood=new THREE.MeshStandardMaterial({color:0xb9824d,roughness:.72});
+const classroomWoodDark=new THREE.MeshStandardMaterial({color:0x765137,roughness:.82});
+const classroomBoard=new THREE.MeshStandardMaterial({color:0x244d42,roughness:.95});
+const classroomWhite=new THREE.MeshStandardMaterial({color:0xf1eee5,roughness:.9});
+const classroomBlue=new THREE.MeshStandardMaterial({color:0x547c9d,roughness:.65});
+const classroomRed=new THREE.MeshStandardMaterial({color:0xa94b40,roughness:.7});
+const classroomSkin=new THREE.MeshStandardMaterial({color:0xd8a47e,roughness:.85});
+const classroomHair=new THREE.MeshStandardMaterial({color:0x292522,roughness:.9});
+const classroomMetal=new THREE.MeshStandardMaterial({color:0x68737a,roughness:.35,metalness:.65});
+const classroomGreen=new THREE.MeshStandardMaterial({color:0x47704a,roughness:.9});
+function cBox(g,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
+function cDesk(n,x,z){
+ const g=new THREE.Group();
+ cBox(g,1.28,.09,.76,classroomWood,0,.78,0);
+ cBox(g,1.2,.025,.68,classroomWoodDark,0,.835,0);
+ for(const sx of [-.52,.52])for(const sz of [-.27,.27])cBox(g,.055,.75,.055,classroomMetal,sx,.38,sz);
+ cBox(g,.34,.035,.24,n%2?classroomBlue:classroomRed,-.24,.87,-.1);
+ cBox(g,.25,.025,.18,classroomWhite,.23,.865,.12);
+ const pencil=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.25,8),classroomWoodDark);pencil.rotation.z=Math.PI/2;pencil.position.set(.46,.88,-.12);g.add(pencil);
+ g.position.set(x,0,z);reg('学生课桌'+n,g,[{x:0,z:0,r:.62}]);
 }
-reg('长桌',tableGroup,[{x:0,z:-1.3,r:0.85},{x:0,z:0,r:0.9},{x:0,z:1.3,r:0.85}]);
-
-// 椅子
-const mBase=new THREE.MeshStandardMaterial({color:0x2b2b2b,roughness:0.35,metalness:0.8});
-function chair(){
-  const g=new THREE.Group();
-  const seat=new THREE.Mesh(new RoundedBoxGeometry(0.58,0.12,0.54,4,0.055),mLeather);seat.position.y=0.47;g.add(seat);
-  const back=new THREE.Mesh(new RoundedBoxGeometry(0.58,0.55,0.12,4,0.055),mLeather);back.position.set(0,0.9,-0.27);back.rotation.x=-0.12;g.add(back);
-  for(const s of [-1,1]){
-    const arm=new THREE.Mesh(new RoundedBoxGeometry(0.08,0.07,0.45,3,0.028),mLeather);arm.position.set(s*0.31,0.62,0);g.add(arm);
-    const armPost=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.12,0.06),mBase);armPost.position.set(s*0.31,0.55,0.12);g.add(armPost);
-  }
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.36),mBase);col.position.y=0.26;g.add(col);
-  for(let i=0;i<5;i++){
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.04,0.34),mBase);
-    const a=i/5*Math.PI*2;leg.position.set(Math.sin(a)*0.17,0.05,Math.cos(a)*0.17);leg.rotation.y=a;g.add(leg);
-    const cas=new THREE.Mesh(new THREE.SphereGeometry(0.035),mBase);cas.position.set(Math.sin(a)*0.32,0.035,Math.cos(a)*0.32);g.add(cas);
-  }
-  return g;
+function cChair(n,x,z){
+ const g=new THREE.Group();
+ cBox(g,.5,.075,.46,classroomWood,0,.47,0);
+ for(const sx of [-.2,.2])for(const sz of [-.17,.17])cBox(g,.045,.45,.045,classroomMetal,sx,.23,sz);
+ cBox(g,.5,.48,.065,classroomWood,0,.75,-.2);
+ g.position.set(x,0,z);reg('学生椅'+n,g,[{x:0,z:0,r:.34}]);
 }
-let chairN=0;
-for(let i=0;i<5;i++){
-  const z=-1.7+i*0.85;
-  const c1=chair();c1.position.set(1.32,0,z);c1.rotation.y=-Math.PI/2;reg('椅子'+(++chairN),c1,[{x:0,z:0,r:0.4}]);
-  const c2=chair();c2.position.set(-1.32,0,z);c2.rotation.y=Math.PI/2;reg('椅子'+(++chairN),c2,[{x:0,z:0,r:0.4}]);
+let studentN=0;
+for(const z of [-1.55,.15,1.85])for(const x of [-2.55,0,2.55]){
+ studentN++;cDesk(studentN,x,z);cChair(studentN,x,z-.63);
 }
-const cH1=chair();cH1.position.set(0,0,-2.62);cH1.rotation.y=Math.PI;reg('椅子'+(++chairN),cH1,[{x:0,z:0,r:0.4}]);
-// 南侧不放端椅：入口视线完整呈现桌面与桌体。
-
-// 玻璃洽谈间（左）
-const pod=new THREE.Group();
-const PX0=-4.85,PX1=-2.7,PZ0=-1.3,PZ1=2.6,PH=3.0;
-function frameBox(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mSteel);m.position.set(x,y,z);pod.add(m);}
-for(const [px,pz] of [[PX0,PZ0],[PX1,PZ0],[PX0,PZ1],[PX1,PZ1]]) frameBox(0.07,PH,0.07,px,PH/2,pz);
-frameBox(PX1-PX0,0.06,0.06,(PX0+PX1)/2,PH-0.03,PZ0);frameBox(PX1-PX0,0.06,0.06,(PX0+PX1)/2,PH-0.03,PZ1);
-frameBox(PX1-PX0,0.06,0.06,(PX0+PX1)/2,0.03,PZ0);frameBox(PX1-PX0,0.06,0.06,(PX0+PX1)/2,0.03,PZ1);
-frameBox(0.06,PH,0.06,PX0,PH/2,PZ0);frameBox(0.06,PH,0.06,PX0,PH/2,PZ1);
-function pane(w,h,x,y,z,ry){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mGlass);p.position.set(x,y,z);p.rotation.y=ry||0;pod.add(p);}
-pane(PZ1-PZ0,PH-0.1,PX1,PH/2,(PZ0+PZ1)/2,Math.PI/2);
-pane(PX1-PX0,PH-0.1,(PX0+PX1)/2,PH/2,PZ0);
-pane(PZ1-PZ0,PH-0.1,PX0+0.02,PH/2,(PZ0+PZ1)/2,Math.PI/2);
-reg('玻璃洽谈间',pod,[{x:-0.6,z:-0.9,r:0.5},{x:-0.6,z:0.3,r:0.5},{x:-0.6,z:1.5,r:0.5},{x:0.4,z:-0.9,r:0.5},{x:0.4,z:0.3,r:0.5},{x:0.4,z:1.5,r:0.5}]);
-
-// 玻璃门（独立家具：金属框玻璃门，竖长把手装在门外侧=朝会议室一面）
-const glassDoor=new THREE.Group();
-const GDW=1.0,GDH=PH-0.12;
-const gdPane=new THREE.Mesh(new THREE.BoxGeometry(GDW-0.12,GDH-0.22,0.045),mGlass);gdPane.position.set(0,GDH/2,0);glassDoor.add(gdPane);
-const gdRailTop=new THREE.Mesh(new THREE.BoxGeometry(GDW,0.1,0.07),mSteel);gdRailTop.position.set(0,GDH-0.05,0);glassDoor.add(gdRailTop);
-const gdRailBot=new THREE.Mesh(new THREE.BoxGeometry(GDW,0.14,0.07),mSteel);gdRailBot.position.set(0,0.07,0);glassDoor.add(gdRailBot);
-for(const s of [-1,1]){
-  const jamb=new THREE.Mesh(new THREE.BoxGeometry(0.06,GDH,0.07),mSteel);jamb.position.set(s*(GDW/2-0.03),GDH/2,0);glassDoor.add(jamb);
-  const midRail=new THREE.Mesh(new THREE.BoxGeometry(GDW-0.12,0.05,0.05),mSteel);midRail.position.set(0,GDH-0.35,0);glassDoor.add(midRail);
+// 教师讲台与微缩教师
+const teacherDesk=new THREE.Group();
+cBox(teacherDesk,1.45,.08,.78,classroomWood,0,1.02,0);
+cBox(teacherDesk,1.28,.92,.65,classroomWoodDark,0,.52,0);
+cBox(teacherDesk,1.35,.045,.7,classroomWood,0,1.08,0);
+cBox(teacherDesk,.32,.025,.23,classroomBlue,-.28,1.12,-.1);
+cBox(teacherDesk,.22,.025,.18,classroomWhite,.18,1.12,.12);
+teacherDesk.position.set(-2.6,0,2.65);reg('教师讲台',teacherDesk,[{x:0,z:0,r:.72}]);
+const teacherFigure=new THREE.Group();
+const torso=new THREE.Mesh(new THREE.CylinderGeometry(.19,.25,.66,12),classroomWhite);torso.position.y=1.15;teacherFigure.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.205,18,14),classroomSkin);head.position.y=1.62;teacherFigure.add(head);
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.212,16,12,0,Math.PI*2,0,Math.PI*.55),classroomHair);hairCap.position.set(0,1.69,-.015);teacherFigure.add(hairCap);
+for(const side of [-1,1]){
+ const arm=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.48,8),classroomWhite);arm.position.set(side*.24,1.2,-.02);arm.rotation.z=side*.38;teacherFigure.add(arm);
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.42,8),classroomBlue);leg.position.set(side*.105,.37,0);teacherFigure.add(leg);
 }
-const gdHandle=new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.024,1.15),mSteel);gdHandle.position.set(GDW/2-0.14,1.05,0.085);glassDoor.add(gdHandle);
-for(const hy of [0.55,1.55]){const bracket=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.09),mSteel);bracket.position.set(GDW/2-0.14,hy,0.045);glassDoor.add(bracket);}
-glassDoor.position.set((PX0+PX1)/2,0,PZ1-0.02);
-reg('玻璃门',glassDoor,[]);
-
-// 电视墙（右）
-const tvGroup=new THREE.Group();
-const tv=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.15,2.0),mScreen);tv.position.set(room.xR-0.35,1.75,-0.4);tv.rotation.y=0.45;tvGroup.add(tv);
-const cab=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,3.4),new THREE.MeshStandardMaterial({color:0x2c2620,roughness:0.6}));
-cab.position.set(room.xR-0.45,0.25,-0.4);tvGroup.add(cab);
-reg('电视柜',tvGroup,[{x:room.xR-0.3,z:-1.0,r:0.55},{x:room.xR-0.3,z:0.4,r:0.55},{x:room.xR-0.3,z:1.8,r:0.55}]);
-
-// 绿植
-function plant(x,z,s){
-  const g=new THREE.Group();
-  const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.25*s,0.19*s,0.43*s,32),mPot);pot.position.y=0.215*s;pot.castShadow=true;pot.receiveShadow=true;g.add(pot);
-  const soil=new THREE.Mesh(new THREE.CylinderGeometry(.19*s,.19*s,.025*s,24),new THREE.MeshStandardMaterial({color:0x29251f,roughness:1}));soil.position.y=.43*s;g.add(soil);
-  const stemMat=new THREE.MeshStandardMaterial({color:0x46583c,roughness:.9});
-  for(let i=0;i<5;i++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012*s,.02*s,.72*s,7),stemMat);stem.position.set((Math.random()-.5)*.12*s,.78*s,(Math.random()-.5)*.12*s);stem.rotation.z=(Math.random()-.5)*.5;g.add(stem);}
-  const leafShape=new THREE.Shape();leafShape.moveTo(0,0);leafShape.quadraticCurveTo(-.12,.22,-.015,.72);leafShape.quadraticCurveTo(.13,.28,0,0);const leafGeo=new THREE.ShapeGeometry(leafShape,12);
-  for(let i=0;i<26;i++){const a=i*2.399963,rad=(.10+Math.random()*.32)*s;const leaf=new THREE.Mesh(leafGeo,new THREE.MeshStandardMaterial({color:[0x29452d,0x385a36,0x496b40,0x60794b][i%4],roughness:.9,side:THREE.DoubleSide}));leaf.scale.setScalar(s*(.8+Math.random()*.5));leaf.position.set(Math.cos(a)*rad,.48*s+Math.random()*.42*s,Math.sin(a)*rad);leaf.rotation.y=a;leaf.rotation.z=-.18-Math.random()*.5;leaf.castShadow=true;g.add(leaf);}
-  g.position.set(x,0,z);
-  reg('绿植',g,[{x:0,z:0,r:0.38*s}]);
+teacherFigure.position.set(-1.35,0,2.62);reg('教师',teacherFigure,[{x:0,z:0,r:.3}]);
+// 黑板固定在前墙左段；墙面中部留给单扇入口门
+const boardGroup=new THREE.Group();
+cBox(boardGroup,2.55,1.35,.10,classroomWoodDark,0,2.15,0);
+cBox(boardGroup,2.38,1.19,.035,classroomBoard,0,2.15,.06);
+cBox(boardGroup,2.45,.055,.11,classroomWood,0,1.46,.08);
+boardGroup.position.set(-3.45,0,room.zF-.13);reg('黑板',boardGroup,[]);
+const clockGroup=new THREE.Group();
+const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.055,32),classroomWhite);clockFace.rotation.x=Math.PI/2;clockFace.position.z=.02;clockGroup.add(clockFace);
+const clockDot=new THREE.Mesh(new THREE.BoxGeometry(.018,.16,.02),classroomWoodDark);clockDot.position.set(0,.055,.06);clockGroup.add(clockDot);
+clockGroup.position.set(-1.65,2.65,room.zF-.12);reg('墙面时钟',clockGroup,[]);
+// 右侧储物柜、垃圾桶及两盆绿植
+const cabinet=new THREE.Group();cBox(cabinet,1.0,1.65,.55,classroomWoodDark,0,.825,0);
+for(let i=0;i<3;i++)cBox(cabinet,.9,.035,.57,classroomWood,0,.35+i*.48,.02);
+cabinet.position.set(room.xR-.65,0,-1.65);reg('储物柜',cabinet,[{x:0,z:0,r:.5}]);
+const wasteBin=new THREE.Group();
+const binMesh=new THREE.Mesh(new THREE.CylinderGeometry(.19,.16,.4,20),classroomMetal);binMesh.position.y=.2;wasteBin.add(binMesh);
+wasteBin.position.set(room.xR-.6,0,1.65);reg('垃圾桶',wasteBin,[{x:0,z:0,r:.2}]);
+function classroomPlant(x,z){
+ const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.16,.32,20),classroomRed);pot.position.y=.16;g.add(pot);
+ for(let i=0;i<8;i++){const a=i*2.4;const leaf=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),classroomGreen);leaf.scale.set(.7,1.8,.55);leaf.position.set(Math.cos(a)*.15,.52+(i%3)*.08,Math.sin(a)*.15);g.add(leaf);}
+ g.position.set(x,0,z);reg('绿植',g,[{x:0,z:0,r:.28}]);
 }
-plant(-3.4,-3.1,1.0);plant(3.4,-3.1,1.0);plant(-4.2,-3.3,0.8);
-
-// 双开门（独立家具：中键选中后可拖动微调；Q/E 调门扇开合角度，R 整体转向；门扇闭合填满门洞）
+classroomPlant(room.xL+.55,room.zB+.55);classroomPlant(room.xR-.55,room.zB+.55);
+// 单扇木质教室门：在原入口门洞中，只保留一扇门板
 const doorGroup=new THREE.Group();
-const doorLeafGs=[];
-function doorLeaf(dir){
-  const hinge=new THREE.Group();hinge.position.set(-dir*1.2,0,0);
-  const leaf=new THREE.Mesh(new THREE.BoxGeometry(1.10,2.04,0.035),mGlass);leaf.position.set(dir*0.59,1.08,0);hinge.add(leaf);
-  const railMat=mSteel;
-  for(const [w,h,x,y] of [[1.18,.055,dir*.59,.055],[1.18,.055,dir*.59,2.105],[.055,2.1,dir*.03,1.08],[.055,2.1,dir*1.15,1.08]]){const rail=new THREE.Mesh(new THREE.BoxGeometry(w,h,.075),railMat);rail.position.set(x,y,.005);hinge.add(rail);}
-  const gl=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.5,0.02),mGlass);gl.position.set(dir*0.59,1.35,0.035);hinge.add(gl);
-  const hd=new THREE.Mesh(new THREE.BoxGeometry(0.03,1.0,0.03),mSteel);hd.position.set(dir*1.1,1.1,0.06);hinge.add(hd);
-  doorLeafGs.push({hinge,dir});
-  return hinge;
-}
-doorGroup.add(doorLeaf(1));doorGroup.add(doorLeaf(-1));
-doorGroup.position.set(0,0,room.zF-0.08);
-doorGroup.userData.openAngle=0;
-doorGroup.userData.setOpen=a=>{
-  doorGroup.userData.openAngle=a;
-  doorLeafGs.forEach(l=>l.hinge.rotation.y=l.dir*a);
-};
-reg('双开门',doorGroup,[]);
-doorGroup.userData.setOpen(1.55); // 默认打开入口，保持南侧入口向北的通透视线
+const doorLeaf=new THREE.Group();
+cBox(doorLeaf,.98,2.12,.055,classroomWood,.49,1.06,0);
+cBox(doorLeaf,.72,1.55,.025,classroomWoodDark,.49,1.12,.04);
+const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),classroomMetal);doorHandle.position.set(.85,1.02,.075);doorLeaf.add(doorHandle);
+doorLeaf.position.x=-.49;doorGroup.add(doorLeaf);doorGroup.position.set(-.55,0,room.zF-.08);
+doorGroup.userData.openAngle=.28;
+doorGroup.userData.setOpen=a=>{doorGroup.userData.openAngle=a;doorLeaf.rotation.y=a;};
+reg('教室门',doorGroup,[]);
+doorGroup.userData.setOpen(.28);
 
 scene.add(new THREE.HemisphereLight(0xe8f1ff,0x62564a,0.82));
 const sun=new THREE.DirectionalLight(0xfff3df,2.35);
@@ -717,7 +690,7 @@ function nudge(act,record=true){
   else if(act==='uz')ms.forEach(m=>m.group.position.z-=step);
   else if(act==='dz')ms.forEach(m=>m.group.position.z+=step);
   else if(act==='rq'||act==='re'){
-    if(selected.name==='双开门'){
+    if(selected.name==='双开门'||selected.name==='教室门'){
       const d=selected.group.userData;
       d.setOpen(d.openAngle+(act==='rq'?rot:-rot));
     }else{
