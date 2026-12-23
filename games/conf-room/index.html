@@ -323,7 +323,7 @@ function cChair(n,x,z){
 }
 let studentN=0;
 for(const z of [-1.55,.15,1.85])for(const x of [-2.55,0,2.55]){
- studentN++;cDesk(studentN,x,z);cChair(studentN,x,z+.63);
+ studentN++;cDesk(studentN,x,z);cChair(studentN,x,z-.63);
 }
 // 教师讲台与微缩教师
 const teacherDesk=new THREE.Group();
@@ -368,10 +368,10 @@ classroomPlant(room.xL+.55,room.zB+.55);classroomPlant(room.xR-.55,room.zB+.55);
 // 单扇木质教室门：在原入口门洞中，只保留一扇门板
 const doorGroup=new THREE.Group();
 const doorLeaf=new THREE.Group();
-cBox(doorLeaf,.98,2.12,.055,classroomWood,0,1.06,0);
-cBox(doorLeaf,.72,1.55,.025,classroomWoodDark,0,1.12,.04);
-const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),classroomMetal);doorHandle.position.set(.36,1.02,.075);doorLeaf.add(doorHandle);
-doorGroup.add(doorLeaf);doorGroup.position.set(.58,0,room.zF-.08);
+cBox(doorLeaf,.98,2.12,.055,classroomWood,.49,1.06,0);
+cBox(doorLeaf,.72,1.55,.025,classroomWoodDark,.49,1.12,.04);
+const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),classroomMetal);doorHandle.position.set(.85,1.02,.075);doorLeaf.add(doorHandle);
+doorLeaf.position.x=-.49;doorGroup.add(doorLeaf);doorGroup.position.set(-.55,0,room.zF-.08);
 doorGroup.userData.openAngle=.28;
 doorGroup.userData.setOpen=a=>{doorGroup.userData.openAngle=a;doorLeaf.rotation.y=a;};
 reg('教室门',doorGroup,[]);
@@ -690,7 +690,7 @@ function nudge(act,record=true){
   else if(act==='uz')ms.forEach(m=>m.group.position.z-=step);
   else if(act==='dz')ms.forEach(m=>m.group.position.z+=step);
   else if(act==='rq'||act==='re'){
-    if(selected.name==='双开门'){
+    if(selected.name==='双开门'||selected.name==='教室门'){
       const d=selected.group.userData;
       d.setOpen(d.openAngle+(act==='rq'?rot:-rot));
     }else{
