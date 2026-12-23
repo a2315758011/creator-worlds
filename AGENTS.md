@@ -6,7 +6,7 @@
 
 ## 已挂载的游戏
 
-- `games/conf-room` → 会议室（#17）：大厅入口 jmqxgp.5yu.fun/games/conf-room/（挂载壳实时拉本仓库最新版），大厅 worlds.json 用 `src_url` 登记本仓库源码地址。
+- `games/conf-room` → 微缩教室（原会议室入口 #17）：大厅入口 jmqxgp.5yu.fun/games/conf-room/（挂载壳实时拉本仓库最新版），大厅 worlds.json 用 `src_url` 登记本仓库源码地址。
 
 ## 铁律
 
